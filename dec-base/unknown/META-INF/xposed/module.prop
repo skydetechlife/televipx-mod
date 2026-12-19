@@ -1,7 +1,7 @@
 minApiVersion=102
 targetApiVersion=102
 moduleName=TeleVip-X
-moduleVersion=1.0
-moduleVersionCode=1
+moduleVersion=1.1
+moduleVersionCode=2
 moduleAuthor=tvx
 autoHotReload=true

@@ -2,7 +2,7 @@
 """Build a TeleVip-X (com.tvx) variant with selected features skipped.
 
 Usage: build.py out.apk [--skip Feature1,Feature2 ...]
-Feature names: Premium RemoveSavingLimit SecretMedia AlwaysSaveMedia DownloadSpeed HideUpdate
+Feature names: Premium RemoveSavingLimit SecretMedia AlwaysSaveMedia DownloadSpeed HideUpdate ForwardPatch
 """
 import os, re, shutil, subprocess, sys, zipfile, hashlib, pathlib
 
@@ -15,7 +15,7 @@ SIGNER = TOOLS / "uber-apk-signer.jar"
 FEATURES_SMALI = "smali/com/tvx/Features.smali"
 
 FEATURES = ["Premium", "RemoveSavingLimit", "SecretMedia",
-            "AlwaysSaveMedia", "DownloadSpeed", "HideUpdate"]
+            "AlwaysSaveMedia", "DownloadSpeed", "HideUpdate", "ForwardPatch"]
 # fully-qualified signature each feature uses in Features.runAll
 SIG = "Lio/github/libxposed/api/XposedModule;Ljava/lang/ClassLoader;)V"
 
@@ -46,19 +46,35 @@ def build_extra_dex():
         return None
     classes = ROOT / "build" / "javac"
     outdir = ROOT / "build" / "extra"
+    stubs = ROOT / "stubs"
+    stub_classes = ROOT / "build" / "stubs"
     shutil.rmtree(classes, ignore_errors=True)
     shutil.rmtree(outdir, ignore_errors=True)
+    shutil.rmtree(stub_classes, ignore_errors=True)
     classes.mkdir(parents=True)
     outdir.mkdir(parents=True)
+    # stubs/ holds a compile-only copy of the libxposed API surface the java/ code calls;
+    # the real classes are supplied by LSPosed at runtime, so the stubs are never packaged.
+    cp = []
+    if stubs.is_dir() and list(stubs.rglob("*.java")):
+        stub_classes.mkdir(parents=True)
+        stub_javas = [str(p) for p in stubs.rglob("*.java")]
+        r = subprocess.run(["javac", "--release", "8", "-nowarn", "-d", str(stub_classes)] + stub_javas,
+                           capture_output=True, text=True)
+        if r.returncode != 0:
+            raise SystemExit("javac (stubs) failed:\n" + r.stdout + r.stderr)
+        cp = ["-cp", str(stub_classes)]
     javas = [str(p) for p in src.rglob("*.java")]
-    r = subprocess.run(["javac", "--release", "8", "-nowarn", "-d", str(classes)] + javas,
+    r = subprocess.run(["javac", "--release", "8", "-nowarn"] + cp + ["-d", str(classes)] + javas,
                        capture_output=True, text=True)
     if r.returncode != 0:
         raise SystemExit("javac failed:\n" + r.stdout + r.stderr)
     cfiles = [str(p) for p in classes.rglob("*.class")]
-    r = subprocess.run(["java", "-cp", str(TOOLS / "r8.jar"), "com.android.tools.r8.D8",
-                        "--min-api", "27", "--output", str(outdir)] + cfiles,
-                       capture_output=True, text=True)
+    d8 = ["java", "-cp", str(TOOLS / "r8.jar"), "com.android.tools.r8.D8",
+          "--min-api", "27", "--output", str(outdir)]
+    if cp:
+        d8 += ["--classpath", str(stub_classes)]
+    r = subprocess.run(d8 + cfiles, capture_output=True, text=True)
     if r.returncode != 0 or not (outdir / "classes.dex").exists():
         raise SystemExit("d8 failed:\n" + r.stdout + r.stderr)
     print("extra dex:", len(cfiles), "classes ->", (outdir / "classes.dex").stat().st_size, "bytes")

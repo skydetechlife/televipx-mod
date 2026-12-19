@@ -169,6 +169,34 @@
 
     .line 51
     :goto_4
+    :try_start_6
+    invoke-static {p0, p1}, Lcom/tvx/ForwardPatch;->install(Lio/github/libxposed/api/XposedModule;Ljava/lang/ClassLoader;)V
+    :try_end_6
+    .catchall {:try_start_6 .. :try_end_6} :catchall_6
+
+    goto :goto_6
+
+    :catchall_6
+    move-exception v0
+
+    .line 55
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    const-string v2, "ForwardPatch \u5931\u8d25: "
+
+    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {p0, v0}, Lcom/tvx/Features;->log(Lio/github/libxposed/api/XposedModule;Ljava/lang/String;)V
+
+    :goto_6
     :try_start_5
     invoke-static {p0, p1}, Lcom/tvx/HideUpdate;->install(Lio/github/libxposed/api/XposedModule;Ljava/lang/ClassLoader;)V
     :try_end_5

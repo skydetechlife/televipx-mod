@@ -28,7 +28,7 @@
     move-result-object v0
 
     .line 24
-    const-string v1, "org.telegram.messenger.web"
+    const-string v1, "org.telegram.messenger"
 
     invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
@@ -36,21 +36,10 @@
 
     if-nez v1, :cond_0
 
-    goto :goto_0
-
-    :cond_0
-    const-string v1, "org.telegram.messenger"
-
-    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v1
-
-    if-nez v1, :cond_1
-
+    .line 25
     return-void
 
-    :cond_1
-    :goto_0
+    :cond_0
     const/4 v1, -0x1
 
     .line 30
@@ -102,7 +91,7 @@
 
     invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
 
-    const-string v0, " expect=74219/74211"
+    const-string v0, " expect=74211"
 
     invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -116,16 +105,12 @@
 
     invoke-virtual {p0, v2, v3, v0}, Lcom/tvx/Entry;->log(ILjava/lang/String;Ljava/lang/String;)V
 
-    const v0, 0x121eb
-
-    if-eq v1, v0, :cond_3
-
     const v0, 0x121e3
 
     if-eq v1, v0, :cond_3
 
     .line 42
-    const-string p1, "\u7248\u672c\u4e0d\u5339\u914d\uff0c\u5168\u90e8\u529f\u80fd\u8df3\u8fc7\uff08\u672c\u6a21\u5757\u53ea\u9002\u914d 74219\uff09"
+    const-string p1, "\u7248\u672c\u4e0d\u5339\u914d\uff0c\u5168\u90e8\u529f\u80fd\u8df3\u8fc7\uff08\u672c\u6a21\u5757\u53ea\u9002\u914d 74211\uff09"
 
     invoke-virtual {p0, v2, v3, p1}, Lcom/tvx/Entry;->log(ILjava/lang/String;Ljava/lang/String;)V
 
