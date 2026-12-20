@@ -1,5 +1,7 @@
 # TeleVip-X 自适配版（Telegram 13.4.6 / 74211）
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 > Telegram 的 LSPosed 增强模块 **TeleVip-X**（`com.tvx`）的适配修改版：
 > 支持官方版 Telegram `org.telegram.messenger`（13.4.6 / 74211），重写 **DownloadSpeed** 修复「部分群组图片灰底白叉、加载不出来」的问题，
 > 并合入 **转发限制解除**（原独立模块 `com.tvx.fwdpatch` / TVX-FwdPatch 2.1）的全部 hook。
@@ -276,3 +278,9 @@ adb shell 'su -c "pm install -r -d /data/local/tmp/tvx.apk"'   # -d allows the v
   gate skips all features there.
 - Client-side hooks only lift client-side checks; server-side rejects are unaffected.
 - Personal fork for research/self-use; no warranty of any effect on account safety.
+
+## License
+
+本仓库的适配改动以 [MITNC-1.0（MIT + NO CLAUDE）](LICENSE) 发布（`LicenseRef-MITNC-1.0`，source-available，非 OSI 开源）。原版 TeleVip-X 及仓库内附带的 Telegram 客户端不在本许可范围内，权利归各自权利人。
+
+The adaptation changes in this repository are released under [MITNC-1.0 (MIT + NO CLAUDE)](LICENSE). The original TeleVip-X module and the bundled Telegram client are not covered by this license.
